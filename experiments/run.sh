@@ -1,7 +1,8 @@
 #!/bin/bash
-# Deney: her kosu 1 pod ile baslar, kontrol betigi ve k6 ayni anda calisir.
+# Deney: her kosu 1 pod ile baslar, 5 dakikalik isinmadan sonra
+# kontrol betigi ve k6 ayni anda calisir. Isinma olcume girmez.
 # Kullanim: experiments/run.sh Y2 1   (tek kosu)
-#           experiments/run.sh        (6 kosunun hepsi, yaklasik 3,5 saat)
+#           experiments/run.sh        (6 kosunun hepsi, yaklasik 3,7 saat)
 set -euo pipefail
 DIR=experiments/results
 mkdir -p "$DIR"
@@ -13,7 +14,12 @@ run_one() {
   kubectl wait --for=delete pod -l app=web --timeout=120s >/dev/null 2>&1 || true
   kubectl apply -f app/k8s.yaml >/dev/null
   kubectl rollout status deploy/web --timeout=120s >/dev/null
-  sleep 60
+  sleep 30
+
+  local first
+  first=$(python3 -c "import json; print(json.load(open('loadgen/stages.json'))[0]['target'])")
+  echo "== $name: isinma 5 dk ($first istek/sn)"
+  k6 run --quiet --no-usage-report -e RATE="$first" loadgen/warmup.js > "$DIR/$name-isinma.log" 2>&1
 
   echo "== $name: basliyor ($(date +%H:%M))"
   python3 controller/controller.py "$1" "$DIR/$name.csv" &
