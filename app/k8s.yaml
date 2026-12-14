@@ -14,9 +14,13 @@ spec:
     spec:
       containers:
         - name: web
-          image: web:v1
+          image: web:v2
           ports:
             - containerPort: 8000
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]  # once Service'ten cikarilsin, sonra kapatilsin
           readinessProbe:
             httpGet:
               path: /
