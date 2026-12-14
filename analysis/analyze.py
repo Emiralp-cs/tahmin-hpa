@@ -27,7 +27,7 @@ for path in sorted(glob.glob("experiments/results/*.json")):
 lines = ["| Kosu | SLO ihlali (%) | p95 (ms) | Pod-dakika |", "| --- | --- | --- | --- |"]
 for name, r in runs.items():
     lines.append(f"| {name} | {r['slo']:.2f} | {r['p95']:.1f} | {r['pod_min']:.1f} |")
-for method in ("Y1", "Y2"):
+for method in ("Y1", "Y2", "Y3"):
     rs = [r for n, r in runs.items() if n.startswith(method)]
     if len(rs) >= 2:
         def mean_sd(key):
@@ -45,7 +45,7 @@ except ImportError:
 else:
     stages = json.load(open("loadgen/stages.json"))
     fig, ax = plt.subplots(figsize=(9, 4))
-    for name in ("Y1-1", "Y2-1"):
+    for name in ("Y1-1", "Y2-1", "Y3-1"):
         if name in runs:
             p = runs[name]["pods"]
             ax.step([i * STEP / 60 for i in range(len(p))], p, where="post", label=f"{name} pod sayisi")

@@ -2,7 +2,7 @@
 # Deney: her kosu 1 pod ile baslar, 5 dakikalik isinmadan sonra
 # kontrol betigi ve k6 ayni anda calisir. Isinma olcume girmez.
 # Kullanim: experiments/run.sh Y2 1   (tek kosu)
-#           experiments/run.sh        (6 kosunun hepsi, yaklasik 3,7 saat)
+#           experiments/run.sh        (9 kosunun hepsi, yaklasik 9 saat)
 set -euo pipefail
 DIR=experiments/results
 mkdir -p "$DIR"
@@ -36,5 +36,6 @@ else
   for rep in 1 2 3; do
     run_one Y1 "$rep"
     run_one Y2 "$rep"
+    run_one Y3 "$rep"
   done
 fi

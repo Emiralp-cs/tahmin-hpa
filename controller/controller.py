@@ -1,5 +1,6 @@
 """Kontrol betigi: her 15 saniyede yuku olcer, Holt-Winters ile tahmin eder,
 Y2 modunda HPA'nin minReplicas degerini tahmine gore yukseltir.
+Y3 modunda ayni kurali tahminsiz, sadece su anki yukle uygular.
 Y1 modunda hicbir sey degistirmez, sadece kayit tutar.
 
 Kullanim: python3 controller/controller.py Y2 experiments/results/Y2-1.csv
@@ -48,7 +49,7 @@ def set_min_replicas(n):
 
 
 def stop(*_):
-    if mode == "Y2":
+    if mode in ("Y2", "Y3"):
         set_min_replicas(1)
     print("durdu, minReplicas = 1")
     sys.exit(0)
@@ -78,13 +79,15 @@ while True:
     load = cpu / per_req / scale  # olculen yuk, kayit birimiyle (istek/dk)
     model.update(load)
     forecast = model.forecast(cfg["horizon"])
+    if mode == "Y3":
+        forecast = load  # Y3: ayni kural, ama tahmin yok, sadece su anki yuk
 
     # Tahmin su anki yukten dusukse su anki yuku kullan (ani sicramada geride kalmamak icin)
     needed_cpu = max(forecast, load) * scale * per_req
     min_pods = math.ceil(needed_cpu / (cfg["pod_cpu"] * cfg["target_util"]))
     min_pods = max(1, min(cfg["max_pods"], min_pods))
 
-    if mode == "Y2" and min_pods != current_min:
+    if mode in ("Y2", "Y3") and min_pods != current_min:
         set_min_replicas(min_pods)
         current_min = min_pods
 

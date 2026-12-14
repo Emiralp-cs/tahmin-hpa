@@ -26,6 +26,7 @@ spec:
               path: /
               port: 8000
             periodSeconds: 2
+            initialDelaySeconds: 30  # yavas acilan uygulama gibi
           resources:
             requests:
               cpu: 200m
