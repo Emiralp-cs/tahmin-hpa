@@ -4,7 +4,7 @@
   "train_end": "1995-07-12 23:59",
   "step_seconds": 15,
   "scale": 4.0,
-  "cpu_per_request": 0.00098,
+  "cpu_per_request": 0.00074,
   "pod_cpu": 0.2,
   "target_util": 0.6,
   "max_pods": 10,

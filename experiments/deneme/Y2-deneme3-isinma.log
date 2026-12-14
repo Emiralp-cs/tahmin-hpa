@@ -1,0 +1,4 @@
+time="2026-12-14T16:29:46+03:00" level=warning msg="Request Failed" error="Get \"http://localhost:8080/\": request timeout"
+time="2026-12-14T16:30:06+03:00" level=warning msg="Request Failed" error="Get \"http://localhost:8080/\": request timeout"
+time="2026-12-14T16:30:34+03:00" level=warning msg="Request Failed" error="Get \"http://localhost:8080/\": request timeout"
+time="2026-12-14T16:31:53+03:00" level=warning msg="Request Failed" error="Get \"http://localhost:8080/\": request timeout"
