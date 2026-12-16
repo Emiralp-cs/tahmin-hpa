@@ -26,7 +26,7 @@ spec:
               path: /
               port: 8000
             periodSeconds: 2
-            initialDelaySeconds: 30  # yavas acilan uygulama gibi
+            initialDelaySeconds: 120  # deney 2: yavas acilan uygulama (deney 1'de 30)
           resources:
             requests:
               cpu: 200m

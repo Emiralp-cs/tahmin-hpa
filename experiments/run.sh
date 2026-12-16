@@ -1,10 +1,10 @@
 #!/bin/bash
-# Deney: her kosu 1 pod ile baslar, 5 dakikalik isinmadan sonra
+# Deney: her kosu 1 pod ile baslar, 8 dakikalik isinmadan sonra
 # kontrol betigi ve k6 ayni anda calisir. Isinma olcume girmez.
 # Kullanim: experiments/run.sh Y2 1   (tek kosu)
-#           experiments/run.sh        (9 kosunun hepsi, yaklasik 9 saat)
+#           experiments/run.sh        (15 kosunun hepsi, yaklasik 16,5 saat)
 set -euo pipefail
-DIR=experiments/results
+DIR=${DIR:-experiments/results}  # deney 2: DIR=experiments/results2
 mkdir -p "$DIR"
 
 run_one() {
@@ -13,12 +13,12 @@ run_one() {
   kubectl delete -f app/k8s.yaml --ignore-not-found >/dev/null
   kubectl wait --for=delete pod -l app=web --timeout=120s >/dev/null 2>&1 || true
   kubectl apply -f app/k8s.yaml >/dev/null
-  kubectl rollout status deploy/web --timeout=120s >/dev/null
+  kubectl rollout status deploy/web --timeout=300s >/dev/null
   sleep 30
 
   local first
   first=$(python3 -c "import json; print(json.load(open('loadgen/stages.json'))[0]['target'])")
-  echo "== $name: isinma 5 dk ($first istek/sn)"
+  echo "== $name: isinma 8 dk ($first istek/sn)"
   k6 run --quiet --no-usage-report -e RATE="$first" loadgen/warmup.js > "$DIR/$name-isinma.log" 2>&1
 
   echo "== $name: basliyor ($(date +%H:%M))"
@@ -33,7 +33,7 @@ run_one() {
 if [ $# -eq 2 ]; then
   run_one "$1" "$2"
 else
-  for rep in 1 2 3; do
+  for rep in 1 2 3 4 5; do
     run_one Y1 "$rep"
     run_one Y2 "$rep"
     run_one Y3 "$rep"

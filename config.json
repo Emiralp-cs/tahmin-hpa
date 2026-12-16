@@ -8,6 +8,8 @@
   "pod_cpu": 0.2,
   "target_util": 0.6,
   "max_pods": 10,
-  "horizon": 3,
-  "slo_ms": 100
+  "horizon": 10,
+  "slo_ms": 100,
+  "error_window": 20,
+  "hold_steps": 8
 }

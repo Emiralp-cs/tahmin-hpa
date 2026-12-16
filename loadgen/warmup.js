@@ -15,7 +15,7 @@ export const options = {
       maxVUs: 500,
       stages: [
         { duration: '3m', target: rate }, // yavasca cik, HPA yetissin
-        { duration: '2m', target: rate }, // sabit tut, pod sayisi otursun
+        { duration: '5m', target: rate }, // sabit tut, yavas acilan pod'lar otursun (deney 1'de 2m)
       ],
     },
   },
