@@ -58,3 +58,19 @@ HPA (%60 hedef, 1-10 pod, varsayilan davranis), Holt-Winters parametreleri.
 - Y1 en cok ihlali yapar: HPA hazir olmayan pod'lar varken buyutmeyi yavaslatir.
 - Y2 ve Y3, Y1'den az ihlal yapar ve daha pahalidir.
 - Y2 ile Y3 arasindaki fark kucuktur (on kontrol: tahmin canli yukte "son deger"den iyi degil).
+
+## Pilot sonrasi notlar (18 Aralik 2026, ana kosulardan once)
+- Kume yeniden kuruldu: Docker'daki konteynerler silinmisti (imajlar duruyordu). Ayni dugum imaji
+  (kindest/node v1.37.0, sha256:a1ed56...) ve ayni uygulama imaji (web:v2, 5ea6a9c2ecae) kullanildi.
+  metrics-server: chart 3.14.0, uygulama 0.9.0 (deney 1'deki surum kayitli degil).
+  Pilot ve ana kosularin hepsi bu kumede calisir.
+- Pilot teknik kontrolu (Y2-pilot, experiments/pilot2): kosu tamamlandi; CSV 211 satir, yeni sutunlar var;
+  faz metrikleri var; istek + dusen istek = 2.281.019 (deney 1'deki her kosuyla ayni planlanan toplam);
+  olcum basinda 3 pod, pod basina CPU %56,8 (aralik %40-75) -> isinma oturmus, isinma suresi degismedi.
+  Alt sinir 21 kez degisti (cevrimdisi testte 14-24). Y2 adimlarin %49'unda Holt-Winters'i kullandi.
+- Isinmada yaklasik 75 sn hata (09:36:36-09:37:49; 2.628 zaman asimi, 79 baglanti sifirlanmasi):
+  artis sirasinda tek pod asiri yuklendi, yeni pod'larin hazir olmasi 120 sn surdu. Isinma olcume girmez,
+  olcum bundan yaklasik 4 dk sonra basladi ve uc yontem ayni isinmayi kullanir.
+- Ek duyarlilik olcutu (slo_d), pilotun SLO sonucuna bakilmadan eklendi: k6, o anda bos sanal kullanici
+  bulamadiginda istegi gondermez ("dusen" istek; pilotta 347, deney 1'de 12-193). Asiri yuk aninda
+  gonderilmeyen bu istekler olcumden kaybolur. slo_d bunlari da ihlal sayar. Ana analiz (slo) degismez.

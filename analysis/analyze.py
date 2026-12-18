@@ -1,6 +1,7 @@
 """Deney sonuclarini ozetler ve yontemleri karsilastirir.
 
 Her kosu icin: SLO ihlali, p95, p99, pod-dakika (ve varsa sabah/firlatma fazlari).
+Duyarlilik olcutu slo_d: k6'nin gonderemedigi (dusen) istekler de ihlal sayilir.
 Her yontem icin: ortalama, medyan, standart sapma.
 Her yontem cifti icin: iki yonlu exact permutasyon testi (5'e 5'te 252 olasi bolunme).
 SLO ihlalinde uc cift icin Holm duzeltmesi uygulanir.
@@ -30,8 +31,12 @@ def load_run(base):
     m = json.load(open(base + ".json"))["metrics"]
     rows = list(csv.DictReader(open(base + ".csv")))
     pods = [int(r["pods"]) for r in rows]
+    slo = m["slo_violation"]["values"]
+    dusen = m.get("dropped_iterations", {}).get("values", {}).get("count", 0)
     run = {
-        "slo": m["slo_violation"]["values"]["rate"] * 100,
+        "slo": slo["rate"] * 100,
+        "slo_d": (slo["passes"] + dusen) / (slo["passes"] + slo["fails"] + dusen) * 100,
+        "dusen": dusen,
         "p95": m["http_req_duration"]["values"]["p(95)"],
         "p99": m["http_req_duration"]["values"]["p(99)"],
         "pod_dk": sum(pods) * STEP / 60,
@@ -68,9 +73,11 @@ def holm(pvals):
 
 def report(title, runs):
     keys = ["slo", "p95", "p99", "pod_dk"] + [f for f in ("sabah", "firlatma") if all(f in r for r in runs.values())]
-    lines = [f"## {title}", "", "| Kosu | " + " | ".join(keys) + " |", "|" + " --- |" * (len(keys) + 1)]
+    keys.append("slo_d")
+    cols = keys + ["dusen"]
+    lines = [f"## {title}", "", "| Kosu | " + " | ".join(cols) + " |", "|" + " --- |" * (len(cols) + 1)]
     for name in sorted(runs):
-        lines.append(f"| {name} | " + " | ".join(f"{runs[name][k]:.2f}" for k in keys) + " |")
+        lines.append(f"| {name} | " + " | ".join(f"{runs[name][k]:.2f}" for k in keys) + f" | {runs[name]['dusen']} |")
     lines += ["", "| Yontem | Olcut | Ortalama | Medyan | Std |", "| --- | --- | --- | --- | --- |"]
     groups = {mt: [r for n, r in sorted(runs.items()) if n.startswith(mt + "-")] for mt in METHODS}
     for mt in METHODS:
