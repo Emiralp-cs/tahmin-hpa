@@ -1,5 +1,5 @@
 #!/bin/bash
-# Demo hazirligi (yaklasik 4 dk): kumeyi sifirlar, baslangic yukune yetecek pod'lari
+# Demo hazirligi (yaklasik 6 dk): kumeyi sifirlar, baslangic yukune yetecek pod'lari
 # hemen acar ve isinma yukunu arkada baslatir. "hazir" yazinca demo/basla.sh calistirilir;
 # isinma 1 saat surer, yani sunum baslamadan once calistirmak yeterli.
 # Deney dosyalarina dokunmaz: gereken dosyalarin kopyalari demo/calisma/ altinda calisir.
@@ -42,10 +42,11 @@ kubectl rollout status deploy/web --timeout=300s >/dev/null
 
 nohup k6 run --quiet --no-usage-report -e RATE="$RATE" "$W/loadgen/isinma_demo.js" > "$W/isinma.log" 2>&1 &
 echo $! > "$W/isinma.pid"
-echo "== isinma yuku basladi ($RATE istek/sn), olcumler oturuyor (yaklasik 2 dk)"
-sleep 75
+echo "== isinma yuku basladi ($RATE istek/sn), olcumler oturuyor (yaklasik 3 dk)"
+# 1 dk yukselis + 90 sn tam yuk: HPA'nin CPU olcumu tam yuku gorsun
+sleep 150
 # Alt siniri kaldir: HPA pod sayisini kendi secimine indirsin (bu, demo basladiginda degil simdi olsun)
 kubectl patch hpa web --type=merge -p '{"spec":{"minReplicas":1}}' >/dev/null
-sleep 30
+sleep 45
 echo "== pod sayisi: $(kubectl get deploy web -o jsonpath='{.status.readyReplicas}') hazir"
 echo "== hazir ($(date +%H:%M)): simdi demo/basla.sh calistirilabilir (isinma 1 saat surer)"

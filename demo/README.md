@@ -7,7 +7,7 @@ Deney kodu ve sonuclari degismez; demo, gereken dosyalarin kopyalariyla `demo/ca
 Bu tek bir kosudur, istatistiksel karsilastirma degildir. Sonuc icin: `experiments/deney2_sonuc.md`.
 
 ## Sure
-- `demo/hazirla.sh`: yaklasik 4,5 dk. Kumeyi sifirlar, baslangic yukune yetecek pod'lari ayni anda
+- `demo/hazirla.sh`: yaklasik 6 dk. Kumeyi sifirlar, baslangic yukune yetecek pod'lari ayni anda
   acar, isinma yukunu arkada baslatir, sonra alt siniri kaldirip HPA'nin kendi pod sayisina
   inmesini bekler ve "hazir" yazar. Isinma 1 saat surer.
 - `demo/basla.sh`: 4 dk 15 sn (17 adim; kayitta 13 Temmuz 1995, 08:18-08:34). Yuk 08:21-08:23
