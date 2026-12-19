@@ -3,12 +3,12 @@
 # hemen acar ve isinma yukunu arkada baslatir. "hazir" yazinca demo/basla.sh calistirilir;
 # isinma 1 saat surer, yani sunum baslamadan once calistirmak yeterli.
 # Deney dosyalarina dokunmaz: gereken dosyalarin kopyalari demo/calisma/ altinda calisir.
-# Kullanim: demo/hazirla.sh            (varsayilan pencere 08:15-08:28, demo 3,5 dk)
-#           demo/hazirla.sh 09:30 09:43 (baska bir pencere)
+# Kullanim: demo/hazirla.sh            (varsayilan pencere 08:18-08:34, demo 4 dk 15 sn)
+#           demo/hazirla.sh 09:30 09:46 (baska bir pencere)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-BAS=${1:-08:15}
-BIT=${2:-08:28}
+BAS=${1:-08:18}
+BIT=${2:-08:34}
 W=demo/calisma
 
 demo/temizle.sh >/dev/null 2>&1 || true
@@ -42,6 +42,10 @@ kubectl rollout status deploy/web --timeout=300s >/dev/null
 
 nohup k6 run --quiet --no-usage-report -e RATE="$RATE" "$W/loadgen/isinma_demo.js" > "$W/isinma.log" 2>&1 &
 echo $! > "$W/isinma.pid"
-echo "== isinma yuku basladi ($RATE istek/sn), olcumler oturuyor (75 sn)"
+echo "== isinma yuku basladi ($RATE istek/sn), olcumler oturuyor (yaklasik 2 dk)"
 sleep 75
+# Alt siniri kaldir: HPA pod sayisini kendi secimine indirsin (bu, demo basladiginda degil simdi olsun)
+kubectl patch hpa web --type=merge -p '{"spec":{"minReplicas":1}}' >/dev/null
+sleep 30
+echo "== pod sayisi: $(kubectl get deploy web -o jsonpath='{.status.readyReplicas}') hazir"
 echo "== hazir ($(date +%H:%M)): simdi demo/basla.sh calistirilabilir (isinma 1 saat surer)"

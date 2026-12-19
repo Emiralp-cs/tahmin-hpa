@@ -1,15 +1,17 @@
 # Canli demo
 
-Kontrol katmaninin (Y2) calisirken ne yaptigini 3,5 dakikada gosterir: yuk artarken
+Kontrol katmaninin (Y2) calisirken ne yaptigini yaklasik 4 dakikada gosterir: yuk artarken
 HPA'nin alt sinirini (minReplicas) once yukseltir, yeni pod'lar 120 saniyede acilir.
 Deney kodu ve sonuclari degismez; demo, gereken dosyalarin kopyalariyla `demo/calisma/` altinda calisir.
 
 Bu tek bir kosudur, istatistiksel karsilastirma degildir. Sonuc icin: `experiments/deney2_sonuc.md`.
 
 ## Sure
-- `demo/hazirla.sh`: yaklasik 4 dk. Kumeyi sifirlar, baslangic yukune yetecek pod'lari ayni anda
-  acar, isinma yukunu arkada baslatir ve "hazir" yazar. Isinma 1 saat surer.
-- `demo/basla.sh`: 3,5 dakika (14 adim; kayitta 13 Temmuz 1995, 08:15-08:28).
+- `demo/hazirla.sh`: yaklasik 4,5 dk. Kumeyi sifirlar, baslangic yukune yetecek pod'lari ayni anda
+  acar, isinma yukunu arkada baslatir, sonra alt siniri kaldirip HPA'nin kendi pod sayisina
+  inmesini bekler ve "hazir" yazar. Isinma 1 saat surer.
+- `demo/basla.sh`: 4 dk 15 sn (17 adim; kayitta 13 Temmuz 1995, 08:18-08:34). Yuk 08:21-08:23
+  civarinda artar; yeni pod 2 dk sonra hazir olur, pencere bunu gosterecek kadar uzundur.
 
 Deneydeki 8 dakikalik isinma yerine burada baslangic pod'lari hazirlikta birlikte acilir;
 demo yalnizca mekanizmayi gosterir, olcum icin degildir.
@@ -36,7 +38,7 @@ Her 15 saniyede bir satir (kayittaki 1 dakika):
 
 ## Secenekler
 - Karsilastirma icin yalniz HPA: `demo/basla.sh Y1` (betik sadece izler). Iki demo arasinda `demo/hazirla.sh` tekrar calistirilir.
-- Baska bir pencere: `demo/hazirla.sh 09:30 09:43`
+- Baska bir pencere: `demo/hazirla.sh 09:30 09:46`
 
 ## Yedek
 Provada ekran kaydi al (QuickTime Player, Dosya > Yeni Ekran Kaydi). Canli demo aksarsa kaydi goster.
