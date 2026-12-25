@@ -81,4 +81,41 @@ guven kapisi (yalniz Y2), bekleme (8 adim), isinma (3 dk artis + 5 dk sabit), ku
 - Uc yontem icin de aynidir. Ayar: config_deney3.json, "prescale". Kod: experiments/run.sh.
   k6 uyarilari artik ekran yerine <kosu>-k6.log dosyasina yazilir.
 - Pilotun SLO ihlal oranina bakilmadan karar verildi. Baska hicbir ayar degismedi.
-- Yeni kontrol: experiments/pilot3b (Y2, kisa), analize girmez.
+
+## Degisiklik 2: pencere ve kurallar (25 Aralik 2026, asil kosulardan once)
+Asil deneyden once tasarimin tamami yeniden kontrol edildi. Hicbir asil kosu yapilmamisti.
+
+### Pencere
+- Eski pencere (31 Agustos 09:45-13:14, en yogun aralik) birakildi. Neden: yuk yuksek ama neredeyse duz
+  (15 dakikalik ortalamalar dakikada 79-110 istek). Arastirma sorusu yuk artarken onceden pod acmakla ilgili.
+- Yeni pencere: 30 Agustos 1995 05:45-09:14 (210 dk). Kural yalnizca yuke bakar: test kismindaki, ceyrek
+  saatte baslayan 210 dakikalik pencereler tepe degeri saniyede 1.620 istek olacak sekilde olceklenir;
+  15 dakikalik ortalamasi pencere basina gore en cok artan secilir. Yuk yaklasik 4,8 katina cikar.
+- Olcek 14,2 (tepe dakikada 114 istek, saniyede 1.619). Isinma hizi saniyede 469 istek, baslangic 3 pod.
+- Pilotun SLO orani (%23,15) bu karardan once gorulmustu, ama karar ona gore verilmedi: o kosu bozuk
+  baslangic nedeniyle gecersizdi ve eski pencereye aitti.
+
+### Benzetim ve beklenti
+- k6, pod, HPA ve kontrol betiginin basit bir benzetimi yazildi. Bozuk pilotu yakin verdi (benzetim %25,
+  gercek %23). Deney 2'deki Y1-Y2 farkini ise gercekten kucuk gosterdi; bu yuzden yontemler arasi fark
+  icin guvenilir degildir, yalnizca baslangic ve cokme riskini kontrol etmek icin kullanildi.
+- Yeni pencerede duzgun baslangicla 144 benzetim kosusunda cokme olmadi. Uc yontemin ihlali de sifira yakin.
+- Test kismindaki 354 aralikta yalniz HPA'nin ihlali ortanca %0,00. Yani en olasi sonuc: siradan bir gunde
+  yontemler arasinda SLO farki yok ya da cok kucuk. Bu sonuc da aynen raporlanir.
+
+### Guncellenen kurallar
+- Tekrar nedeni yalnizca teknik ariza: JSON ya da CSV yok, ya da CSV 200 olcumden az. Gonderilemeyen istek
+  sayisi artik tekrar nedeni degil, cunku asiri yuklenme yontemin kendi sonucu olabilir; duyarlilik olcutu
+  slo_d'de ihlal sayilir.
+- Pilot (experiments/pilot3b, Y2, tam kosu) teknik kosullari: olcum 3 hazir pod'la baslar, isinmada ve
+  olcumde cevapsiz istek yok denecek kadar az (%0,1'den az), olcum basinda pod basina CPU %40-75,
+  CSV en az 200 olcum. SLO oranina bakilarak ayar degistirilmez.
+- Pilot 25 Aralik 22:00'ye kadar bu kosullari saglamazsa deney 3'un asil kosulari yapilmaz.
+- experiments/run.sh: arizali kosu digerlerini durdurmaz; ayni komut yeniden calistirilinca yalnizca eksik
+  kosular yapilir.
+- Tekrar sayisi 5'ten 8'e cikarildi (yontem basina 8, toplam 24 kosu, yaklasik 26 saat). Neden: deney 2'deki
+  buyuklukte bir Y1-Y2 farkini ve yayilimi varsayan hesapta, farki yakalama olasiligi 5 tekrarla yaklasik %68,
+  8 tekrarla yaklasik %95 (exact permutasyon testi, esik 0,05/3). Sonuca bakip tekrar eklenmez.
+- Permutasyon testi 8'e 8 icin 12.870 ayrimla yapilir; Holm duzeltmesi ve 0,05 esigi ayni.
+- 27 Aralik 12:00'ye kadar 24 kosu bitmezse yalnizca uc yontemin de tamamlandigi tekrarlar analiz edilir.
+- Hipotezler, olcutler, yontemler ve kosu sirasi (her tekrarda Y1, Y2, Y3) degismedi.

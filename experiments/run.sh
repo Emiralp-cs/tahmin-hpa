@@ -15,6 +15,7 @@ PODS=$(python3 -c "
 import json, math
 c, r = json.load(open('$CONFIG')), json.load(open('$STAGES'))[0]['target']
 print(math.ceil(r * c['cpu_per_request'] / (c['pod_cpu'] * c['target_util'])) if c.get('prescale') else 0)")
+REPS=$(python3 -c "import json; print(json.load(open('$CONFIG')).get('reps', 5))")  # yontem basina tekrar
 mkdir -p "$DIR"
 
 set_min() { kubectl patch hpa web --type=merge -p "{\"spec\":{\"minReplicas\":$1}}" >/dev/null; }
@@ -48,18 +49,32 @@ run_one() {
   echo "== $name: basliyor ($(date +%H:%M)), hazir pod: $(ready)"
   python3 controller/controller.py "$1" "$DIR/$name.csv" &
   local ctl=$!
+  trap "kill -INT $ctl 2>/dev/null || true" EXIT  # kosu yarida kalirsa kontrol betigi acik kalmasin
   k6 run --quiet --no-usage-report -e CONFIG="$CONFIG" -e OUT="$DIR/$name.json" loadgen/replay.js 2> "$DIR/$name-k6.log"
-  kill -INT "$ctl"
+  kill -INT "$ctl" 2>/dev/null || true
   wait "$ctl" || true
-  echo "== $name: bitti"
+  trap - EXIT
+  local satir
+  satir=$(wc -l < "$DIR/$name.csv" | tr -d ' ')
+  if [ "$satir" -lt 201 ]; then  # baslik + en az 200 olcum
+    mv "$DIR/$name.json" "$DIR/$name.json.ariza"
+    echo "HATA: $name kontrol kaydi eksik ($satir satir)"; exit 1
+  fi
+  echo "== $name: bitti ($(date +%H:%M)), kayit: $satir satir, cevapsiz istek: $(grep -c 'Request Failed' "$DIR/$name-k6.log" || true)"
 }
 
 if [ $# -eq 2 ]; then
   run_one "$1" "$2"
 else
-  for rep in 1 2 3 4 5; do
-    run_one Y1 "$rep"
-    run_one Y2 "$rep"
-    run_one Y3 "$rep"
+  # Bir kosu arizalanirsa kalanlar surer. Yarida kesilirse ayni komut yeniden calistirilir:
+  # biten kosular atlanir, yalnizca eksikler yapilir.
+  for rep in $(seq 1 "$REPS"); do
+    for m in Y1 Y2 Y3; do
+      if [ -s "$DIR/$m-$rep.json" ] && [ -s "$DIR/$m-$rep.csv" ]; then
+        echo "== $m-$rep: zaten bitmis, atlandi"; continue
+      fi
+      "$0" "$m" "$rep" || echo "== $m-$rep: TEKNIK ARIZA, sonra tekrarlanacak"
+    done
   done
+  echo "== HEPSI BITTI: $(ls "$DIR"/Y?-?.json 2>/dev/null | wc -l | tr -d ' ') / $((3 * REPS)) kosu tamam"
 fi

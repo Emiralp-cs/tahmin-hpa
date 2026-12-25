@@ -1,9 +1,9 @@
 {
-  "window_start": "1995-08-31 09:45",
-  "window_end": "1995-08-31 13:14",
+  "window_start": "1995-08-30 05:45",
+  "window_end": "1995-08-30 09:14",
   "train_end": "1995-08-20 23:59",
   "step_seconds": 15,
-  "scale": 9.0,
+  "scale": 14.2,
   "cpu_per_request": 0.00074,
   "pod_cpu": 0.2,
   "target_util": 0.6,
@@ -14,5 +14,6 @@
   "hold_steps": 8,
   "params_file": "forecast/hw_params_deney3.json",
   "stages_file": "loadgen/stages_deney3.json",
-  "prescale": true
+  "prescale": true,
+  "reps": 8
 }
