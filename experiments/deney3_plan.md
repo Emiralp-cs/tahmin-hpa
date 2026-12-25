@@ -66,3 +66,19 @@ guven kapisi (yalniz Y2), bekleme (8 adim), isinma (3 dk artis + 5 dk sabit), ku
 - Y2 ve Y3, Y1'den az ihlal yapar ve daha pahalidir.
 - Bu pencerede Holt-Winters son degerden daha iyi tahmin ettigi icin (cevrimdisi %22) Y2 ile Y3
   arasindaki fark deney 2'dekinden buyuk olabilir; bu bir beklentidir, hipotez H3 iki yonludur.
+
+## Degisiklik (25 Aralik 2026, asil kosulardan once)
+- Ne goruldu: ilk pilotta (experiments/pilot3, Y2) olcum, kume oturmadan basladi. Isinmanin sonunda
+  2 pod vardi (gereken 6); olcumun ilk 135 saniyesinde hazir pod sayisi 0-2 arasindaydi, pod basina
+  CPU %100 civariydi ve isinmada 18.206 istek cevapsiz kaldi. Yukarida yazili teknik kontrol
+  (olcum basinda pod basina CPU %40-75) saglanmadi.
+- Neden: baslangic yuku deney 2'de saniyede 248, burada 918 istek. Isinma 1 pod'la basladigi ve her
+  yeni pod 120 saniyede hazir oldugu icin HPA 8 dakikada yetisemedi.
+- Degisiklik: isinmadan once pencerenin ilk dakikasindaki yukun HPA kuralina gore gerektirdigi pod
+  sayisi acilir: ceil(918 x 0,00074 / 0,12) = 6 (minReplicas = 6). Isinma ayni kalir (3 dk artis +
+  5 dk sabit). Olcum baslarken minReplicas yeniden 1 yapilir, yani HPA serbesttir. Ayni formul
+  deney 2'nin baslangic yuku icin 2 pod verir; deney 2 kosularinin cogu da 2 pod'la basladi.
+- Uc yontem icin de aynidir. Ayar: config_deney3.json, "prescale". Kod: experiments/run.sh.
+  k6 uyarilari artik ekran yerine <kosu>-k6.log dosyasina yazilir.
+- Pilotun SLO ihlal oranina bakilmadan karar verildi. Baska hicbir ayar degismedi.
+- Yeni kontrol: experiments/pilot3b (Y2, kisa), analize girmez.

@@ -13,5 +13,6 @@
   "error_window": 20,
   "hold_steps": 8,
   "params_file": "forecast/hw_params_deney3.json",
-  "stages_file": "loadgen/stages_deney3.json"
+  "stages_file": "loadgen/stages_deney3.json",
+  "prescale": true
 }

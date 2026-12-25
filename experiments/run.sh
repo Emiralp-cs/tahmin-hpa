@@ -9,7 +9,16 @@ DIR=${DIR:-experiments/results}  # deney 2: DIR=experiments/results2
 CONFIG=${CONFIG:-config.json}
 export CONFIG  # kontrol betigi ayni ayar dosyasini okur
 STAGES=$(python3 -c "import json; print(json.load(open('$CONFIG')).get('stages_file', 'loadgen/stages.json'))")
+# Deney 3 (25 Aralik degisikligi): "prescale" aciksa isinmadan once, pencerenin ilk dakikasindaki
+# yukun HPA kuralina gore istedigi pod sayisi acilir. Butun yontemler icin aynidir.
+PODS=$(python3 -c "
+import json, math
+c, r = json.load(open('$CONFIG')), json.load(open('$STAGES'))[0]['target']
+print(math.ceil(r * c['cpu_per_request'] / (c['pod_cpu'] * c['target_util'])) if c.get('prescale') else 0)")
 mkdir -p "$DIR"
+
+set_min() { kubectl patch hpa web --type=merge -p "{\"spec\":{\"minReplicas\":$1}}" >/dev/null; }
+ready() { kubectl get deploy web -o jsonpath='{.status.readyReplicas}'; }
 
 run_one() {
   local name="$1-$2"
@@ -17,6 +26,16 @@ run_one() {
   kubectl delete -f app/k8s.yaml --ignore-not-found >/dev/null
   kubectl wait --for=delete pod -l app=web --timeout=120s >/dev/null 2>&1 || true
   kubectl apply -f app/k8s.yaml >/dev/null
+  if [ "$PODS" -gt 0 ]; then
+    set_min "$PODS"
+    echo "== $name: $PODS pod aciliyor (yaklasik 2,5 dk)"
+    local i
+    for i in $(seq 1 120); do
+      [ "$(ready)" = "$PODS" ] && break
+      sleep 5
+    done
+    if [ "$(ready)" != "$PODS" ]; then echo "HATA: $PODS pod hazir olmadi"; exit 1; fi
+  fi
   kubectl rollout status deploy/web --timeout=300s >/dev/null
   sleep 30
 
@@ -25,10 +44,11 @@ run_one() {
   echo "== $name: isinma 8 dk ($first istek/sn)"
   k6 run --quiet --no-usage-report -e RATE="$first" loadgen/warmup.js > "$DIR/$name-isinma.log" 2>&1
 
-  echo "== $name: basliyor ($(date +%H:%M))"
+  if [ "$PODS" -gt 0 ]; then set_min 1; fi  # olcumde HPA serbest: alt sinir yine 1
+  echo "== $name: basliyor ($(date +%H:%M)), hazir pod: $(ready)"
   python3 controller/controller.py "$1" "$DIR/$name.csv" &
   local ctl=$!
-  k6 run --quiet --no-usage-report -e CONFIG="$CONFIG" -e OUT="$DIR/$name.json" loadgen/replay.js
+  k6 run --quiet --no-usage-report -e CONFIG="$CONFIG" -e OUT="$DIR/$name.json" loadgen/replay.js 2> "$DIR/$name-k6.log"
   kill -INT "$ctl"
   wait "$ctl" || true
   echo "== $name: bitti"
