@@ -3,8 +3,9 @@
 import http from 'k6/http';
 import { Rate } from 'k6/metrics';
 
-const cfg = JSON.parse(open('../config.json'));
-const stages = JSON.parse(open('./stages.json'));
+// Deney 3: k6 run -e CONFIG=config_deney3.json ... (varsayilan config.json)
+const cfg = JSON.parse(open('../' + (__ENV.CONFIG || 'config.json')));
+const stages = JSON.parse(open('../' + (cfg.stages_file || 'loadgen/stages.json')));
 const sloViolation = new Rate('slo_violation'); // 100 ms'yi asan ya da hatali istek orani
 // Deney 2: ayni oran iki faz icin ayrica olculur (kayitta 07:00-09:29 sabah, 09:30-10:29 firlatma)
 const sloSabah = new Rate('slo_sabah');

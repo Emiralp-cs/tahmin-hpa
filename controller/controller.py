@@ -12,12 +12,14 @@ Deney 2'de kurala uc guvenlik onlemi eklendi (Y2 ve Y3 icin ayni):
   3. Bekleme: alt sinir = son 8 adimdaki (2 dk) en yuksek ihtiyac. Hemen yukselir, gec duser.
 
 Kullanim: python3 controller/controller.py Y2 experiments/results2/Y2-1.csv
+          deney 3: CONFIG=config_deney3.json ile (run.sh bunu kendisi gecirir)
 Durdurma: Ctrl+C (minReplicas 1'e geri alinir)
 """
 
 import csv
 import json
 import math
+import os
 import signal
 import subprocess
 import sys
@@ -25,7 +27,7 @@ import time
 from collections import deque
 
 sys.path.insert(0, "forecast")
-from hw import SEASON, HoltWinters  # noqa: E402
+from hw import SEASON, HoltWinters, complete_days  # noqa: E402
 
 
 class Kural:
@@ -97,18 +99,19 @@ def set_min_replicas(n):
 def warm_model(cfg, params):
     """Modeli kayittaki gecmisle isit: pencere baslayana kadarki tum dakikalar."""
     rows = list(csv.DictReader(open("data/nasa_minutely.csv")))
-    history = [float(r["requests"]) for r in rows]
-    start = [r["minute"] for r in rows].index(cfg["window_start"])
+    minutes, history, mask, _ = complete_days([r["minute"] for r in rows],
+                                              [float(r["requests"]) for r in rows])
+    start = minutes.index(cfg["window_start"])
     model = HoltWinters(params["alpha"], params["beta"], params["gamma"], history[:SEASON])
-    for x in history[SEASON:start]:
-        model.update(x)
+    for t in range(SEASON, start):
+        model.update(history[t], mask[t])
     return model
 
 
 if __name__ == "__main__":
     mode, out_path = sys.argv[1], sys.argv[2]
-    cfg = json.load(open("config.json"))
-    params = json.load(open("forecast/hw_params.json"))
+    cfg = json.load(open(os.environ.get("CONFIG", "config.json")))
+    params = json.load(open(cfg.get("params_file", "forecast/hw_params.json")))
     kural = Kural(mode, cfg, warm_model(cfg, params))
 
     def stop(*_):

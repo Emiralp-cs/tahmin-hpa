@@ -3,8 +3,12 @@
 # kontrol betigi ve k6 ayni anda calisir. Isinma olcume girmez.
 # Kullanim: experiments/run.sh Y2 1   (tek kosu)
 #           experiments/run.sh        (15 kosunun hepsi, yaklasik 16,5 saat)
+# Deney 3:  CONFIG=config_deney3.json DIR=experiments/results3 experiments/run.sh
 set -euo pipefail
 DIR=${DIR:-experiments/results}  # deney 2: DIR=experiments/results2
+CONFIG=${CONFIG:-config.json}
+export CONFIG  # kontrol betigi ayni ayar dosyasini okur
+STAGES=$(python3 -c "import json; print(json.load(open('$CONFIG')).get('stages_file', 'loadgen/stages.json'))")
 mkdir -p "$DIR"
 
 run_one() {
@@ -17,14 +21,14 @@ run_one() {
   sleep 30
 
   local first
-  first=$(python3 -c "import json; print(json.load(open('loadgen/stages.json'))[0]['target'])")
+  first=$(python3 -c "import json; print(json.load(open('$STAGES'))[0]['target'])")
   echo "== $name: isinma 8 dk ($first istek/sn)"
   k6 run --quiet --no-usage-report -e RATE="$first" loadgen/warmup.js > "$DIR/$name-isinma.log" 2>&1
 
   echo "== $name: basliyor ($(date +%H:%M))"
   python3 controller/controller.py "$1" "$DIR/$name.csv" &
   local ctl=$!
-  k6 run --quiet --no-usage-report -e OUT="$DIR/$name.json" loadgen/replay.js
+  k6 run --quiet --no-usage-report -e CONFIG="$CONFIG" -e OUT="$DIR/$name.json" loadgen/replay.js
   kill -INT "$ctl"
   wait "$ctl" || true
   echo "== $name: bitti"
