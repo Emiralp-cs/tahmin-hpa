@@ -39,6 +39,23 @@ Bedeli yaklaşık %7 daha fazla pod-dakika oldu.
 | Deneyden önce yazılan | [beklenti](experiments/beklenti.md) | [plan](experiments/deney2_plan.md) | [plan](experiments/deney3_plan.md) |
 | Ayrıntılı sonuç | ham veri: `experiments/results/`, git etiketi `deney1` | [sonuç](experiments/deney2_sonuc.md) | [sonuç](experiments/deney3_sonuc.md) |
 
+## Tahmin yöntemleri (benzetim)
+
+Altı yöntem yalnızca kayıt üzerinde, Kubernetes kullanmadan karşılaştırıldı. 55 tam günün ilk 44'ü eğitim, son 11'i test.
+Hata, 10 adım (deneyde 150 sn) sonrası için ortalama mutlak hata; deney 2'nin ölçeğiyle istek/sn.
+
+| Yöntem | Ortalama hata (istek/sn) | Son değere göre |
+| --- | --- | --- |
+| Gradient boosting | 45,2 | %25 daha iyi |
+| ARIMA | 46,0 | %23 daha iyi |
+| **Holt-Winters** | **47,6** | **%21 daha iyi** |
+| Hareketli ortalama (10 dk) | 47,9 | %20 daha iyi |
+| Son değer | 60,1 | - |
+| Dünün aynı dakikası | 72,7 | %21 daha kötü |
+
+Holt-Winters en iyi model değil, ama farkı saniyede yaklaşık 2 istek ve yapısı basit. Kod:
+[analysis/model_karsilastirma.py](analysis/model_karsilastirma.py), sonuç: [experiments/model_karsilastirma.csv](experiments/model_karsilastirma.csv).
+
 ## Kontrol kuralı (Y2 ve Y3 için aynı)
 
 Her 15 saniyede bir:
@@ -78,6 +95,7 @@ arasında. 0,00074 bir isteğin CPU'su (çekirdek), 0,2 × 0,6 ise %60 hedefte b
 | `controller/controller.py` | Kontrol betiği: ölçüm, tahmin, `minReplicas`, CSV kaydı |
 | `experiments/run.sh` | Bir koşuyu ya da deneyin bütün koşularını çalıştırır |
 | `analysis/analyze.py` | Özet tablo, permütasyon testleri, pod grafiği |
+| `analysis/model_karsilastirma.py` | Altı tahmin yöntemini kayıt üzerinde karşılaştırır |
 | `experiments/results2/`, `experiments/results3/` | Deney 2 ve 3 ham verisi (k6 JSON, kontrol betiği CSV) |
 | `experiments/results/`, `experiments/anomali/` | Deney 1 ham verisi |
 | `experiments/*.md` | Ön kayıtlar, deney sırasında yazılan kararlar ve sonuçlar |
@@ -85,7 +103,8 @@ arasında. 0,00074 bir isteğin CPU'su (çekirdek), 0,2 × 0,6 ise %60 hedefte b
 
 ## Çalıştırma
 
-Gerekenler: Docker Desktop, kind, kubectl, helm, k6, Python 3 (grafik için matplotlib).
+Gerekenler: Docker Desktop, kind, kubectl, helm, k6, Python 3 (grafik için matplotlib; model karşılaştırması için
+numpy, pandas, scikit-learn, statsmodels).
 
 ```
 kind create cluster --config cluster/kind.yaml
@@ -120,3 +139,9 @@ CONFIG=config_deney3.json DIR=experiments/results3 experiments/run.sh
 - İki gün de aynı sitenin 1995 kaydından, tek bir uygulamayla. Daha basit çözümler (HPA hedefini düşürmek gibi) denenmedi.
 - Tek makine, kind, zaman sıkıştırılmış iz, CPU'dan türetilen yük. Gerçek bir kümede denenmedi.
 - Sonuç yavaş açılan (120 sn) uygulamalar için; 30 sn açılışta fark görülmedi.
+
+## Kaynaklar
+
+- Winters, P. R. (1960). Forecasting sales by exponentially weighted moving averages. *Management Science*, 6(3), 324-342.
+- Arlitt, M. F., & Williamson, C. L. (1996). Web server workload characterization. *ACM SIGMETRICS*.
+  Veri: [NASA-HTTP](https://ita.ee.lbl.gov/html/contrib/NASA-HTTP.html).

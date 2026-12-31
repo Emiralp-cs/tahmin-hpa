@@ -1,0 +1,7 @@
+model,MAE,RMSE,son_degere_gore_iyilesme_yuzde
+Gradient boosting,45.19,60.36,24.77
+ARIMA,46.01,61.3,23.4
+Holt-Winters,47.63,63.28,20.7
+Hareketli ortalama (10 dk),47.9,63.82,20.26
+Son değer,60.07,79.93,0.0
+Dünün aynı dakikası,72.7,97.29,-21.03
